@@ -4,9 +4,9 @@ from __future__ import annotations
 import argparse
 import json
 
-from .io import data_root, load_core, load_auxiliary
-from .validation import validate_core, validate_no_id_overlap
 from .domain_shift import domain_profile
+from .io import data_root, load_auxiliary, load_core
+from .validation import validate_core, validate_no_id_overlap
 
 
 def audit() -> int:
