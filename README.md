@@ -10,6 +10,10 @@ Research code for the Novartis Breast Cancer Progression Prediction task. The ob
 - The competition score is a domain-stratified Harrell concordance index: calculate within each `STUDYTYPE` and average the study-specific scores equally. The test cohort includes a study domain absent from labeled training data, so its performance cannot be estimated from registry-only CV.
 - The supplied local test file may be a placeholder. Never hard-code its row count, IDs, or study proportions.
 
+## Competition compliance
+
+Operational checklist: [`reports/COMPETITION_COMPLIANCE.md`](reports/COMPETITION_COMPLIANCE.md). It captures submission limits, team/data-sharing restrictions, external-data/model provenance, and winner obligations. Re-check the live Kaggle rules before each submission.
+
 ## Data governance
 
 Competition data is subject to the competition rules and must not be redistributed or exposed to people outside the permitted team. This repository is public: **do not commit raw clinical data, patient-level exports, identifiable information, or restricted artifacts**. Review existing public archives and remove or restrict them if their publication is not permitted. Keep raw data outside Git and point `COMPETITION_DATA_DIR` to a local/Kaggle input directory.
