@@ -13,7 +13,7 @@ TABLE_NAMES = ("ECG", "ECOG", "PriorMED", "PriorRAD", "PriorSUR", "QS1", "QS2", 
 def data_root() -> Path:
     value = os.environ.get("COMPETITION_DATA_DIR")
     if not value:
-        raise EnvironmentError("Set COMPETITION_DATA_DIR to the local competition input directory.")
+        raise OSError("Set COMPETITION_DATA_DIR to the local competition input directory.")
     root = Path(value).expanduser().resolve()
     if not root.is_dir():
         raise FileNotFoundError(f"Competition data directory does not exist: {root}")
