@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this research scaffold, cite the repository and the competition source."
+title: "Clinical Survival Risk Ranking"
+type: software
+authors:
+  - family-names: Alqayadhi
+    given-names: Abdulbari
+repository-code: "https://github.com/alqayadhia123/Clinical-Survival-Risk-Ranking"
+license: MIT
