@@ -11,27 +11,37 @@ def aggregate_longitudinal(
     day_column: str,
     landmark_day: int,
     table_name: str,
+    value_columns: list[str] | None = None,
 ) -> pd.DataFrame:
-    """Aggregate numeric measurements on/before landmark; ignore later records.
+    """Aggregate explicitly approved measures observed on/before landmark.
 
-    This generic helper does not establish that a particular column is clinically
-    eligible. Callers must explicitly select eligible measurement columns and exclude
-    post-baseline treatment/outcome leakage before using the result.
+    No measurement columns are inferred automatically. This prevents numeric
+    identifiers, endpoint proxies, treatment end dates, or undocumented fields
+    from silently entering the feature matrix.
     """
     required = {id_column, day_column}
     missing = required - set(table.columns)
     if missing:
         raise ValueError(f"{table_name}: missing columns {sorted(missing)}")
-    eligible = table.loc[table[day_column].notna() & table[day_column].le(landmark_day)].copy()
-    value_cols = [
-        c for c in eligible.select_dtypes(include="number").columns
-        if c not in {day_column}
-    ]
-    if not value_cols:
-        return eligible[[id_column]].drop_duplicates().set_index(id_column).iloc[0:0]
-    grouped = eligible.groupby(id_column, sort=False)[value_cols]
-    out = grouped.agg(["count", "median", "min", "max", "std"])
-    out.columns = [f"{table_name}_{col}_{stat}" for col, stat in out.columns]
-    out[f"{table_name}_eligible_rows"] = grouped.size()
+    value_columns = value_columns or []
+    unknown = set(value_columns) - set(table.columns)
+    if unknown:
+        raise ValueError(f"{table_name}: unknown value columns {sorted(unknown)}")
+    if id_column in value_columns or day_column in value_columns:
+        raise ValueError("ID and day columns cannot be measurement columns")
+
+    eligible = table.loc[
+        table[day_column].notna() & table[day_column].le(landmark_day),
+        [id_column, day_column, *value_columns],
+    ].copy()
+    if not value_columns:
+        out = eligible.groupby(id_column, sort=False).size().to_frame(
+            f"{table_name}_eligible_rows"
+        )
+    else:
+        grouped = eligible.groupby(id_column, sort=False)[value_columns]
+        out = grouped.agg(["count", "median", "min", "max", "std"])
+        out.columns = [f"{table_name}_{col}_{stat}" for col, stat in out.columns]
+        out[f"{table_name}_eligible_rows"] = grouped.size()
     out[f"{table_name}_distinct_days"] = eligible.groupby(id_column)[day_column].nunique()
     return out
