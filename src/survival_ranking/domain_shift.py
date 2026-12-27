@@ -11,7 +11,7 @@ def domain_profile(train: pd.DataFrame, test: pd.DataFrame, *, study_column="STU
             result[name] = {"error": f"missing {study_column}"}
             continue
         result[name] = {
-            "rows": int(len(frame)),
+            "rows": len(frame),
             "study_counts": {str(k): int(v) for k, v in frame[study_column].value_counts(dropna=False).items()},
             "all_zero_columns": [
                 c for c in frame.select_dtypes(include="number")
