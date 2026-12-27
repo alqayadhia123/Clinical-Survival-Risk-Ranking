@@ -1,0 +1,39 @@
+project:
+  name: Clinical-Survival-Risk-Ranking
+  seed: 42
+  landmark_day: 99
+
+data:
+  root_env: COMPETITION_DATA_DIR
+  id_column: USUBJID
+  study_column: STUDYTYPE
+  event_column: PROGRESS
+  duration_column: PROGRESSDAY
+  train_file: train.csv
+  test_file: test.csv
+  sample_submission_file: sample_submission.csv
+  auxiliary_tables:
+    ECG: {file: ECG.csv, day_column: ECGDAY}
+    ECOG: {file: ECOG.csv, day_column: ECOGDAY}
+    PriorMED: {file: PriorMED.csv, day_column: PTMEDSTARTDAY}
+    PriorRAD: {file: PriorRAD.csv, day_column: RADIOSTARTDAY}
+    PriorSUR: {file: PriorSUR.csv, day_column: SURGERYDAY}
+    QS1: {file: QS1.csv, day_column: QSDAY}
+    QS2: {file: QS2.csv, day_column: QSDAY}
+    VS: {file: VS.csv, day_column: VSTESTDAY}
+
+features:
+  # Only features with documented availability at or before the landmark are eligible.
+  exclude_columns: [PROGRESS, PROGRESSDAY]
+  aggregate_numeric: [count, median, min, max, std]
+  add_missingness_indicators: true
+
+validation:
+  n_splits: 5
+  n_repeats: 2
+  require_unique_ids: true
+  require_positive_duration: true
+
+submission:
+  id_column: USUBJID
+  prediction_column: prediction
